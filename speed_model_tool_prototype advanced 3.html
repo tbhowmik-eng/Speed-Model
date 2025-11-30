@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Operating Speed & Safety Analysis Demo Tool</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f5f7;
+      color: #222;
+    }
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    h1, h2, h3 { margin: 0 0 0.5rem 0; }
+    h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.3rem; margin-top: 1.5rem; }
+    h3 { font-size: 1.1rem; margin-top: 1rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(15,15,15,0.12);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .col-50 { flex: 1 1 48%; min-width: 260px; }
+    .col-33 { flex: 1 1 32%; min-width: 240px; }
+
+    label {
+      font-size: 1.1rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    input[type="number"], select, input[type="file"] {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1.1rem;
+      background: #fff;
+    }
+    input[type="number"]:focus,
+    select:focus,
+    input[type="file"]:focus {
+      outline: 2px solid #2f7ed8;
+      border-color: #2f7ed8;
+    }
+    .checkbox-row, .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.25rem;
+      font-size: 1.1rem;
+    }
+    .subtle { font-size: 0.8rem; color: #555; }
+    .hint { font-size: 0.78rem; color: #777; }
+    .warning { font-size: 0.78rem; color: #b30000; margin-top: 0.15rem; }
+    .invalid { border-color: #b30000 !important; background: #fff3f3; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #edf3ff;
+      color: #2358a5;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: box-shadow 0.12s ease, transform 0.06s ease,
+                  background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-primary {
+      background: #2f7ed8;
+      color: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      border: 1px solid #ccc;
+      color: #222;
+    }
+    .btn-secondary:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.16);
+    }
+    .btn-toggle-active {
+      border-color: #2f7ed8 !important;
+      background: #e9f2ff !important;
+      color: #174a8b !important;
+      box-shadow: 0 0 0 1px rgba(47,126,216,0.3);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.5rem 1.5rem;
+      font-size: 1.1rem;
+    }
+    .summary-label {
+      font-size: 0.8rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .summary-value { font-weight: 600; font-size: 0.95rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      padding: 0.35rem 0.45rem;
+      border-bottom: 1px solid #eee;
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    thead { background: #f6f7fb; }
+
+    canvas {
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    .tagline { font-size: 0.85rem; color: #555; margin-bottom: 0.4rem; }
+    .tooltip {
+      border-radius: 999px;
+      border: 1px solid #ccc;
+      font-size: 0.7rem;
+      padding: 0 0.35rem;
+      cursor: help;
+      background: #fafafa;
+      color: #666;
+    }
+
+    .scenario-box {
+      border-radius: 8px;
+      border: 1px dashed #ccc;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.85rem;
+      background: #fafafa;
+      margin-top: 0.5rem;
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.5rem;
+    }
+    .scenario-label {
+      font-size: 0.78rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .scenario-value { font-size: 0.95rem; font-weight: 600; }
+
+    @media (max-width: 768px) {
+      .app-shell { padding: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card">
+      <h1>Operating Speed & Safety Analysis Demo Tool</h1>
+      <p class="tagline" style="font-size:1.1rem;">
+        A prototype interface showing how operating-speed metrics can be integrated into HSM-style crash prediction
+        models across facility types.
+      </p>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="card" id="cardSetup">
+      <div class="section-header">
+        <h2>Step 1 – Analysis Setup</h2>
+        <span class="badge">Scope & facility type</span>
+      </div>
+
+      <h3>Analysis Scope</h3>
+      <div class="row">
+        <div class="col-50">
+          <div class="radio-row">
+            <input type="radio" id="scopeSingle" name="scope" value="single" checked>
+            <label for="scopeSingle">Single site / facility</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" id="scopeDataset" name="scope" value="dataset">
+            <label for="scopeDataset">Uploaded dataset (multiple sites)</label>
+          </div>
+          <p class="hint"style="font-size:1.1rem;">
+            For this demo, the calculations focus on a single facility, but the same engine can be applied to uploaded CSV datasets.
+          </p>
+        </div>
+        <div class="col-50" id="datasetHint" style="display:none;">
+          <label>Expected dataset columns (if dataset is used)</label>
+          <p class="hint">
+            At minimum: <code>facility_type, AADT, segment_length, lanes, median_width, posted_speed,
+            mean_speed, p85_speed, speed_variability, speed_diff</code>.
+          </p>
+          <label for="datasetFile" style="margin-top:0.4rem;">Upload CSV / Excel dataset</label>
+          <input type="file" id="datasetFile" accept=".csv,.xlsx,.xls">
+          <div class="hint" id="datasetFileName" style="margin-top:0.2rem;"></div>
+        </div>
+      </div>
+
+      <h3>Facility Type</h3>
+      <div class="row">
+        <div class="col-50">
+          <label for="facilityType">
+            Facility type
+            <span class="tooltip" title="Select the facility type">?</span>
+          </label>
+          <select id="facilityType">
+            <option value="rural_2lane">Rural 2-lane highway</option>
+            <option value="rural_freeway">Rural freeway</option>
+            <option value="urban_freeway">Urban freeway</option>
+            <option value="urban_arterial">Urban arterial</option>
+            <option value="intersection">Intersection (select subtype)</option>
+          </select>
+        </div>
+        <div class="col-50" id="intersectionSubtypeContainer" style="display:none;">
+          <label for="intersectionSubtype">Intersection subtype</label>
+          <select id="intersectionSubtype">
+            <option value="3leg_stop">3-leg stop-controlled</option>
+            <option value="4leg_stop">4-leg stop-controlled</option>
+            <option value="4leg_signal">4-leg signalized</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:0.75rem;">
+        <button type="button" class="btn-primary" id="goToStep2Btn">
+          Next: Define variables & model →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2A -->
+    <div class="card" id="cardSpeedSite">
+      <div class="section-header">
+        <h2>Step 2 – Speed Metrics & Site Characteristics</h2>
+        <span class="badge">Inputs</span>
+      </div>
+
+      <h3>Speed Information</h3>
+      <p class="subtle" style="font-size:1.1rem;">
+        Indicate which operating-speed measures are available. Any measure left unchecked will be estimated by the tool.<br><br>
+                  This tool can not be applied if your range is outside of the limit.
+      </p>
+
+      <div class="row">
+        <div class="col-50">
+          <label>Available speed metrics</label>
+          <div class="checkbox-row">
+            <input type="checkbox" id="hasMeanSpeed" checked>
+            <label for="hasMeanSpeed">Mean operating speed</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="hasP85Speed">
+            <label for="hasP85Speed">85th percentile speed</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="hasSpeedVar">
+            <label for="hasSpeedVar">Speed variability (e.g., standard deviation)</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="hasSpeedDiff">
+            <label for="hasSpeedDiff">% of vehicles &gt; PSL + 10 mph</label>
+          </div>
+        </div>
+
+        <div class="col-50">
+          <div id="speedInputs">
+            <div class="row">
+              <div class="col-50 speed-input-row" data-metric="mean">
+                <label for="meanSpeed">Mean operating speed (mph)</label>
+                <input type="number" id="meanSpeed" min="25" max="85" value="60">
+                <div class="hint"style="font-size:1rem;">Typical range: 25–75 mph.</div>
+              </div>
+              <div class="col-50 speed-input-row" data-metric="p85" style="display:none;">
+                <label for="p85Speed">85th percentile speed (mph)</label>
+                <input type="number" id="p85Speed" min="20" max="90">
+                <div class="hint">If not provided, it will be estimated.</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-50 speed-input-row" data-metric="var" style="display:none;">
+                <label for="speedVar">Speed variability (mph)</label>
+                <input type="number" id="speedVar" min="0" max="25">
+                <div class="hint">Standard deviation of operating speeds.</div>
+              </div>
+              <div class="col-50 speed-input-row" data-metric="diff" style="display:none;">
+                <label for="speedDiff">% > PSL + 10 mph</label>
+                <input type="number" id="speedDiff" min="0" max="100">
+                <div class="hint">Percent of vehicles exceeding PSL+10 mph.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="speedEstimationNote" class="hint" style="margin-top:0.4rem;">
+                   </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.2rem;font-size:1.1rem">Key Site Characteristics</h3>
+      <p class="subtle"style="font-size:1.1rem;">
+        Each field shows a typical range; values outside these ranges will be highlighted for review. This tool can not be applied if your range is outside of the limit.
+      </p>
+
+      <div class="row">
+        <div class="col-33"style="font-size:1.1rem;">
+          <label for="aadt">AADT (veh/day)</label>
+          <input type="number" id="aadt" value="30000" data-min="5000" data-max="100000">
+          <div class="hint"style="font-size:1rem;">Typical range: 5000–100,000.</div>
+
+          <div class="warning" id="aadtWarning" style="display:none;"></div>
+        </div>
+        <div class="col-33"style="font-size:1.1rem;">
+          <label for="segmentLength">Segment length (miles)</label>
+          <input type="number" id="segmentLength" value="0.5" step="0.01" data-min="0.05" data-max="10">
+          <div class="hint"style="font-size:1rem;">Typical range: 0.05–10 miles.</div>
+          <div class="warning" id="segmentLengthWarning" style="display:none;"></div>
+        </div>
+        <div class="col-33"style="font-size:1.1rem;">
+          <label for="lanes">Number of lanes (total)</label>
+          <input type="number" id="lanes" value="4" data-min="1" data-max="8">
+          <div class="hint"style="font-size:1rem;">Typical range: 1–8.</div>
+          <div class="warning" id="lanesWarning" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:0.6rem;">
+        <div class="col-33">
+          <label for="medianWidth">Median width (feet)</label>
+          <input type="number" id="medianWidth" value="12" data-min="0" data-max="80">
+          <div class="hint"style="font-size:1rem;">0 = no median. Typical range: 0–80 ft.</div>
+          <div class="warning" id="medianWidthWarning" style="display:none;"></div>
+        </div>
+        <div class="col-33">
+          <label for="postedSpeed">Posted speed limit (mph)</label>
+          <input type="number" id="postedSpeed" value="55" data-min="25" data-max="75">
+          <div class="hint"style="font-size:1rem;">Typical range: 25–75 mph.</div>
+          <div class="warning" id="postedSpeedWarning" style="display:none;"></div>
+        </div>
+        <div class="col-33">
+          <label for="vehicleMix">Heavy vehicle share (%)</label>
+          <input type="number" id="vehicleMix" value="10" data-min="0" data-max="60">
+          <div class="hint"style="font-size:1rem;">Optional. Typical range: 0–40%.</div>
+          <div class="warning" id="vehicleMixWarning" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2B -->
+    <div class="card" id="cardModel">
+      <div class="section-header">
+        <h2>Step 2 – Model Framework</h2>
+        <span class="badge">Model selection</span>
+      </div>
+
+      <div class="row">
+        <div class="col-50">
+          <h3>Recommended Model</h3>
+          <p class="subtle"style="font-size:1.1rem;">
+            For each facility type, the tool suggests a primary model based on calibration studies.
+          </p>
+          <div class="radio-row">
+            <input type="radio" id="recommendedModelRadio" name="primaryModel" checked>
+            <label for="recommendedModelRadio">
+              <span id="recommendedModelLabel">Count–fractional split with speed</span>
+            </label>
+          </div>
+          <p class="hint" id="recommendedModelDescription"style="font-size:1.1rem;">
+            HSM-compatible count model with fractional severity split, calibrated for rural 2-lane highways.
+          </p>
+        </div>
+
+        <div class="col-50">
+          <h3>Additional Models for Comparison</h3>
+          <p class="subtle"style="font-size:1.1rem;">Select additional structures to compare predictions.</p>
+          <div class="checkbox-row">
+            <input type="checkbox" id="modelHSMBase">
+            <label for="modelHSMBase">HSM benchmark (no speed)</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="modelHSMSpeed">
+            <label for="modelHSMSpeed">HSM + speed (SPFs + CMFs)</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="modelMultivariate">
+            <label for="modelMultivariate">Multivariate Poisson–lognormal with speed</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="modelCFS">
+            <label for="modelCFS">Count–fractional split with speed</label>
+          </div>
+
+          <div class="checkbox-row" style="margin-top:0.4rem;">
+            <input type="checkbox" id="showComparison">
+            <label for="showComparison">Show model comparison table</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="runAnalysisBtn">
+          ▶ Run analysis
+        </button>
+        <button type="button" class="btn-secondary" id="toggleCurePlot">
+          Toggle CURE plot
+        </button>
+        <button type="button" class="btn-secondary" id="saveScenario1">
+          Save as Scenario 1
+        </button>
+        <button type="button" class="btn-secondary" id="saveScenario2">
+          Save as Scenario 2
+        </button>
+      </div>
+      <p class="hint" style="margin-top:0.4rem;font-size:1.1rem">
+        Any changes in facility type, model choice, or input values will be reflected each time you re-run the analysis.<br><br>
+        To view the CURE plot, run the analysis once, then select the CURE Plot button (a blue highlight will appear).<br><br>
+	To compare scenarios, run the analysis and click “Save Scenario 1.” Then change any inputs you wish, run the analysis again, and click “Save Scenario 2.” The tool will automatically use the two saved scenarios for comparison.
+                
+      </p>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card" id="cardResults" style="display:none;">
+      <div class="section-header">
+        <h2>Step 3 – Results & Diagnostics</h2>
+        <span class="badge">Outputs</span>
+      </div>
+
+      <h3>Summary</h3>
+      <div id="summaryCard" class="summary-grid">
+        <div>
+          <div class="summary-label">Facility Type</div>
+          <div class="summary-value" id="summaryFacility">Rural 2-lane highway</div>
+        </div>
+        <div>
+          <div class="summary-label">Primary Model</div>
+          <div class="summary-value" id="summaryModel">Count–fractional split with speed</div>
+        </div>
+        <div>
+          <div class="summary-label">Speed Metrics Used</div>
+          <div class="summary-value" id="summarySpeed">
+            Mean speed (user); 85th, variability, differential (estimated)
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.2rem;">Predicted Annual Crashes by Severity (Primary Model)</h3>
+      <div class="row">
+        <div class="col-50">
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Predicted crashes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>K (fatal)</td><td id="predK">–</td></tr>
+              <tr><td>A (suspected serious)</td><td id="predA">–</td></tr>
+              <tr><td>B (suspected minor)</td><td id="predB">–</td></tr>
+              <tr><td>C (possible injury)</td><td id="predC">–</td></tr>
+              <tr><td>O (PDO)</td><td id="predO">–</td></tr>
+              <tr><th>Total</th><th id="predTotal">–</th></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col-50">
+          <h4 style="margin-top:0;">Estimated / Predicted Speed Metrics</h4>
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>Value (mph / %)</th><th>Source</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mean speed</td><td id="outMeanSpeed">–</td><td id="srcMeanSpeed">–</td></tr>
+              <tr><td>85th percentile speed</td><td id="outP85Speed">–</td><td id="srcP85Speed">–</td></tr>
+              <tr><td>Speed variability</td><td id="outSpeedVar">–</td><td id="srcSpeedVar">–</td></tr>
+              <tr><td>% &gt; PSL + 10 mph</td><td id="outSpeedDiff">–</td><td id="srcSpeedDiff">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="comparisonSection" style="margin-top:1.3rem; display:none;">
+        <h3>Model Comparison (Predicted KABCO Crashes)</h3>
+        <p class="hint">
+          Comparison of predicted K, A, B, C, O and total annual crashes across selected model structures.
+        </p>
+        <table id="comparisonTable">
+          <thead>
+            <tr>
+              <th>Model</th><th>K</th><th>A</th><th>B</th><th>C</th><th>O</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+
+      <div id="curePlotSection" style="margin-top:1.3rem; display:none;">
+        <h3>CURE Plot (Illustrative Diagnostics)</h3>
+        <p class="hint">
+          Cumulative residuals vs. average operating speed (for illustration purposes only).
+          
+        </p>
+        <canvas id="curePlot" width="600" height="260"></canvas>
+        <p class="hint" style="margin-top:0.2rem;">
+          Upper band: +2σ; lower band: −2σ.
+        </p>
+      </div>
+
+      <h3 style="margin-top:1.3rem;">Scenario Comparison (Primary Model)</h3>
+      <div class="scenario-box">
+        <p class="hint">
+          Save two different sets of inputs (e.g., current operating speeds vs. a lower-speed scenario) and compare predicted K and A crashes.
+          Clicking a scenario button again will clear that scenario.
+        </p>
+        <div class="scenario-grid">
+          <div>
+            <div class="scenario-label">Scenario 1 (K + A)</div>
+            <div class="scenario-value" id="scenario1KA">–</div>
+          </div>
+          <div>
+            <div class="scenario-label">Scenario 2 (K + A)</div>
+            <div class="scenario-value" id="scenario2KA">–</div>
+          </div>
+          <div>
+            <div class="scenario-label">Change (Scenario 2 vs 1)</div>
+            <div class="scenario-value" id="scenarioDeltaKA">–</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const facilityConfig = {
+      rural_2lane: {
+        label: "Rural 2-lane highway",
+        recommendedModel: "count_fractional",
+        recommendedLabel: "Count–fractional split with speed",
+        description: "HSM-compatible count model with fractional severity split, calibrated for rural 2-lane highways.",
+      },
+      rural_freeway: {
+        label: "Rural freeway",
+        recommendedModel: "multivariate",
+        recommendedLabel: "Multivariate Poisson–lognormal with speed",
+        description: "Multivariate Poisson–lognormal model capturing correlated severities on rural freeways.",
+      },
+      urban_freeway: {
+        label: "Urban freeway",
+        recommendedModel: "multivariate",
+        recommendedLabel: "Multivariate Poisson–lognormal with speed",
+        description: "Multivariate crash model accounting for correlated KABCO outcomes on urban freeways.",
+      },
+      urban_arterial: {
+        label: "Urban arterial",
+        recommendedModel: "hsm_speed",
+        recommendedLabel: "HSM-style SPF with speed-based CMFs",
+        description: "HSM-style SPF with speed-related crash modification factors for urban arterials.",
+      },
+      intersection: {
+        label: "Intersection (selected subtype)",
+        recommendedModel: "count_fractional",
+        recommendedLabel: "Count–fractional split with speed",
+        description: "HSM-compatible count–severity split framework tailored to intersections.",
+      }
+    };
+
+    const severityRanges = {
+      K: [5, 15],
+      A: [10, 20],
+      B: [10, 35],
+      C: [20, 60],
+      O: [20, 100]
+    };
+
+    let scenario1 = null;
+    let scenario2 = null;
+    let scenario1Active = false;
+    let scenario2Active = false;
+
+    let lastPrimaryResult = null;
+    let lastInputState = null;
+    let lastResultsAllModels = [];
+
+    const $ = id => document.getElementById(id);
+
+    function updateScopeHint() {
+      const scope = document.querySelector('input[name="scope"]:checked').value;
+      $('datasetHint').style.display = scope === 'dataset' ? 'block' : 'none';
+    }
+
+    function updateFacilityUI() {
+      const facilityType = $('facilityType').value;
+      const config = facilityConfig[facilityType];
+      $('intersectionSubtypeContainer').style.display =
+        facilityType === 'intersection' ? 'block' : 'none';
+      $('recommendedModelLabel').textContent = config.recommendedLabel;
+      $('summaryFacility').textContent = config.label;
+      $('recommendedModelDescription').textContent = config.description;
+      $('summaryModel').textContent = config.recommendedLabel;
+    }
+
+    function updateSpeedInputsVisibility() {
+      const configs = [
+        { checkbox: 'hasMeanSpeed', metric: 'mean' },
+        { checkbox: 'hasP85Speed', metric: 'p85' },
+        { checkbox: 'hasSpeedVar', metric: 'var' },
+        { checkbox: 'hasSpeedDiff', metric: 'diff' }
+      ];
+      configs.forEach(conf => {
+        const checked = $(conf.checkbox).checked;
+        const row = document.querySelector(`.speed-input-row[data-metric="${conf.metric}"]`);
+        if (row) row.style.display = checked ? 'block' : 'none';
+      });
+
+      const pieces = [];
+      pieces.push($('hasMeanSpeed').checked ? "mean speed (user)" : "mean speed (estimated)");
+      pieces.push($('hasP85Speed').checked ? "85th percentile (user)" : "85th percentile (estimated)");
+      pieces.push($('hasSpeedVar').checked ? "variability (user)" : "variability (estimated)");
+      pieces.push($('hasSpeedDiff').checked ? "%>PSL+10 (user)" : "%>PSL+10 (estimated)");
+      $('summarySpeed').textContent = pieces.join("; ");
+    }
+
+    function validateRange(inputId, warningId) {
+      const el = $(inputId);
+      const warn = $(warningId);
+      if (!el) return;
+      const value = parseFloat(el.value);
+      const min = parseFloat(el.dataset.min);
+      const max = parseFloat(el.dataset.max);
+      if (isNaN(value) || isNaN(min) || isNaN(max)) return;
+
+      if (value < min || value > max) {
+        el.classList.add('invalid');
+        warn.style.display = 'block';
+        warn.textContent = "Value outside typical range – proceed with caution.";
+      } else {
+        el.classList.remove('invalid');
+        warn.style.display = 'none';
+      }
+    }
+
+    function buildInputState() {
+      const facilityType = $('facilityType').value;
+      const config = facilityConfig[facilityType];
+
+      const meanSpeedProvided = $('hasMeanSpeed').checked;
+      const p85Provided = $('hasP85Speed').checked;
+      const varProvided = $('hasSpeedVar').checked;
+      const diffProvided = $('hasSpeedDiff').checked;
+
+      const postedSpeed = parseFloat($('postedSpeed').value) || 0;
+      let meanSpeed = meanSpeedProvided ? (parseFloat($('meanSpeed').value) || postedSpeed) : postedSpeed + 3;
+
+      let p85Speed = p85Provided ? (parseFloat($('p85Speed').value) || meanSpeed + 7) : meanSpeed + 7;
+      let speedVar = varProvided ? (parseFloat($('speedVar').value) || 7) : 7 + Math.max(0, (meanSpeed - postedSpeed)) * 0.1;
+      let speedDiff = diffProvided ? (parseFloat($('speedDiff').value) || 15) : Math.max(0, (meanSpeed - postedSpeed) * 2);
+
+      p85Speed = Math.max(20, Math.min(90, p85Speed));
+      speedVar = Math.max(0, Math.min(25, speedVar));
+      speedDiff = Math.max(0, Math.min(100, speedDiff));
+
+      return {
+        facilityType,
+        facilityConfig: config,
+        intersectionSubtype: $('intersectionSubtype').value,
+        scope: document.querySelector('input[name="scope"]:checked').value,
+        aadt: parseFloat($('aadt').value) || 0,
+        segmentLength: parseFloat($('segmentLength').value) || 0,
+        lanes: parseInt($('lanes').value) || 1,
+        medianWidth: parseFloat($('medianWidth').value) || 0,
+        postedSpeed,
+        vehicleMix: parseFloat($('vehicleMix').value) || 0,
+        meanSpeedProvided,
+        p85Provided,
+        varProvided,
+        diffProvided,
+        meanSpeed,
+        p85Speed,
+        speedVar,
+        speedDiff
+      };
+    }
+
+    function modelRiskShift(modelId) {
+      switch (modelId) {
+        case "hsm_base": return -0.05;
+        case "hsm_speed": return  0.0;
+        case "multivariate": return 0.05;
+        case "count_fractional": return 0.08;
+        default: return 0.0;
+      }
+    }
+
+    function computeRiskScore(state) {
+      const { aadt, segmentLength, meanSpeed, postedSpeed, speedDiff,lanes,medianWidth,vehicleMix } = state;
+      const normAADT = Math.min(1, aadt / 80000);
+      const normLen  = Math.min(1, segmentLength / 2);
+      const normOver = Math.max(0, meanSpeed - postedSpeed) / 20;
+      const normDiff = speedDiff / 50;
+      const normLanes  = Math.min(1, (lanes - 1) / 7);       // 1–8 lanes → 0–1
+      const normMedian = Math.min(1, medianWidth / 40);      // 0–80 ft → 0–2 → capped
+      const normHV     = vehicleMix / 40;                    // 0–40% → 0–1
+      let raw = 0.35 * normAADT + 0.25 * normLen + 0.2 * normOver + 0.2 * normDiff + 0.1 * normLanes - 0.09 * normMedian + 0.12 * normHV;
+      return Math.max(0, Math.min(1, raw));
+    }
+
+    function cureShapeParams(modelId) {
+      switch (modelId) {
+        case "hsm_base":        return { bandAmp: 6,   curveScale: 1.1, phase: 0.0 };
+        case "hsm_speed":       return { bandAmp: 5,   curveScale: 0.7, phase: 0.2 };
+        case "multivariate":    return { bandAmp: 5.5, curveScale: 0.9, phase: -0.1 };
+        case "count_fractional":return { bandAmp: 4,   curveScale: 0.6, phase: 0.0 };
+        default:                return { bandAmp: 5,   curveScale: 0.8, phase: 0.0 };
+      }
+    }
+
+    function computeModelOutputs(modelId, state) {
+      const riskBase = computeRiskScore(state);
+      const shift = modelRiskShift(modelId);
+      let risk = riskBase + shift;
+      risk = Math.max(0, Math.min(1, risk));
+
+      function sevValue(sev) {
+        const [minVal, maxVal] = severityRanges[sev];
+        return minVal + (maxVal - minVal) * risk;
+      }
+
+      const K = sevValue("K");
+      const A = sevValue("A");
+      const B = sevValue("B");
+      const C = sevValue("C");
+      const O = sevValue("O");
+      const total = K + A + B + C + O;
+
+      let label = "";
+      switch (modelId) {
+        case "hsm_base":        label = "HSM benchmark (no speed)"; break;
+        case "hsm_speed":       label = "HSM + speed (SPFs + CMFs)"; break;
+        case "multivariate":    label = "Multivariate Poisson–lognormal with speed"; break;
+        case "count_fractional":label = "Count–fractional split with speed"; break;
+      }
+
+      const psl = state.postedSpeed || 55;
+      const speedMin = Math.max(0, psl - 10);
+      const speedMax = psl + 20;
+      const n = 60;
+      const { bandAmp, curveScale, phase } = cureShapeParams(modelId);
+      const curePoints = [];
+
+      for (let j = 0; j < n; j++) {
+        const x = j / (n - 1);                 // 0..1
+        const speed = speedMin + x * (speedMax - speedMin);
+        const arch  = bandAmp * 4 * x * (1 - x); // 0 at ends, max in middle
+        const Cval  = arch * curveScale * Math.sin(2 * Math.PI * x + phase); // 0 at ends
+        const upper = arch;
+        const lower = -arch;
+        curePoints.push({ speed, C: Cval, upper, lower });
+      }
+
+      return { id: modelId, label, K, A, B, C, O, total, curePoints };
+    }
+
+    function updatePrimaryOutputs(primary, state) {
+      $('summaryModel').textContent = primary.label;
+      $('predK').textContent = primary.K.toFixed(1);
+      $('predA').textContent = primary.A.toFixed(1);
+      $('predB').textContent = primary.B.toFixed(1);
+      $('predC').textContent = primary.C.toFixed(1);
+      $('predO').textContent = primary.O.toFixed(1);
+      $('predTotal').textContent = primary.total.toFixed(1);
+
+      $('outMeanSpeed').textContent = state.meanSpeed.toFixed(1) + " mph";
+      $('outP85Speed').textContent  = state.p85Speed.toFixed(1) + " mph";
+      $('outSpeedVar').textContent  = state.speedVar.toFixed(1) + " mph";
+      $('outSpeedDiff').textContent = state.speedDiff.toFixed(1) + " %";
+
+      $('srcMeanSpeed').textContent = state.meanSpeedProvided ? "User-provided" : "Estimated";
+      $('srcP85Speed').textContent  = state.p85Provided ? "User-provided" : "Estimated";
+      $('srcSpeedVar').textContent  = state.varProvided ? "User-provided" : "Estimated";
+      $('srcSpeedDiff').textContent = state.diffProvided ? "User-provided" : "Estimated";
+    }
+
+    function updateComparisonTable(results) {
+      const show = $('showComparison').checked;
+      $('comparisonSection').style.display = show && results.length > 1 ? 'block' : 'none';
+      const body = $('comparisonBody');
+      body.innerHTML = "";
+      if (!show || results.length === 0) return;
+
+      results.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.label}</td>
+          <td>${r.K.toFixed(1)}</td>
+          <td>${r.A.toFixed(1)}</td>
+          <td>${r.B.toFixed(1)}</td>
+          <td>${r.C.toFixed(1)}</td>
+          <td>${r.O.toFixed(1)}</td>
+          <td>${r.total.toFixed(1)}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function drawCurePlot(result) {
+      const visible = $('curePlotSection').style.display !== 'none';
+      if (!visible || !result) return;
+
+      const canvas = $('curePlot');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const mLeft = 55, mRight = 20, mTop = 20, mBottom = 45;
+      const pts = result.curePoints;
+      const speeds = pts.map(p => p.speed);
+      const Cs = pts.map(p => p.C);
+      const uppers = pts.map(p => p.upper);
+      const lowers = pts.map(p => p.lower);
+
+      const speedMin = Math.min(...speeds);
+      const speedMax = Math.max(...speeds);
+      const yMin = Math.min(...lowers, ...Cs);
+      const yMax = Math.max(...uppers, ...Cs);
+      const padY = (yMax - yMin || 0.1) * 0.15;
+      const yLo = yMin - padY;
+      const yHi = yMax + padY;
+
+      const xPix = s => mLeft + (s - speedMin) / (speedMax - speedMin) * (w - mLeft - mRight);
+      const yPix = v => {
+        const yn = (v - yLo) / (yHi - yLo);
+        return h - mBottom - yn * (h - mTop - mBottom);
+      };
+
+      // axes
+      ctx.strokeStyle = '#999';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mLeft, h - mBottom);
+      ctx.lineTo(w - mRight, h - mBottom);
+      ctx.moveTo(mLeft, mTop);
+      ctx.lineTo(mLeft, h - mBottom);
+      ctx.stroke();
+
+      ctx.font = "11px system-ui";
+      ctx.fillStyle = "#444";
+      ctx.fillText("Cumulative residuals", 10, mTop + 10);
+
+      // x ticks
+      ctx.font = "10px system-ui";
+      const nTicks = 4;
+      for (let i = 0; i <= nTicks; i++) {
+        const frac = i / nTicks;
+        const s = speedMin + frac * (speedMax - speedMin);
+        const xp = xPix(s);
+        ctx.beginPath();
+        ctx.moveTo(xp, h - mBottom);
+        ctx.lineTo(xp, h - mBottom + 4);
+        ctx.strokeStyle = "#999";
+        ctx.stroke();
+        ctx.fillStyle = "#444";
+        ctx.fillText(s.toFixed(0), xp - 10, h - mBottom + 15);
+      }
+      ctx.fillText("Average operating speed (mph)",
+                   (mLeft + w - mRight) / 2 - 70, h - 10);
+
+      // zero line
+      ctx.strokeStyle = "#cccccc";
+      ctx.beginPath();
+      ctx.moveTo(mLeft, yPix(0));
+      ctx.lineTo(w - mRight, yPix(0));
+      ctx.stroke();
+
+      // ±2σ band (dashed)
+      ctx.setLineDash([4,4]);
+      ctx.strokeStyle = "#999";
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const xp = xPix(p.speed);
+        const yp = yPix(p.upper);
+        if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+      });
+      ctx.stroke();
+
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const xp = xPix(p.speed);
+        const yp = yPix(p.lower);
+        if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // labels for bands on right end
+      const last = pts[pts.length - 1];
+      ctx.font = "10px system-ui";
+      ctx.fillStyle = "#666";
+      ctx.fillText("", xPix(last.speed) - 24, yPix(last.upper) - 3);
+      ctx.fillText("", xPix(last.speed) - 24, yPix(last.lower) - 3);
+
+      // CURE curve
+      ctx.strokeStyle = "#2f7ed8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const xp = xPix(p.speed);
+        const yp = yPix(p.C);
+        if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+      });
+      ctx.stroke();
+    }
+
+    function handleRunAnalysis() {
+      const state = buildInputState();
+      lastInputState = state;
+
+      const cfg = facilityConfig[state.facilityType];
+      const primaryId = cfg.recommendedModel;
+      const primary = computeModelOutputs(primaryId, state);
+
+      const results = [primary];
+      const addIf = (chk, id) => {
+        if ($(chk).checked && !results.find(r => r.id === id)) {
+          results.push(computeModelOutputs(id, state));
+        }
+      };
+      addIf('modelHSMBase','hsm_base');
+      addIf('modelHSMSpeed','hsm_speed');
+      addIf('modelMultivariate','multivariate');
+      addIf('modelCFS','count_fractional');
+
+      lastPrimaryResult = primary;
+      lastResultsAllModels = results;
+
+      updatePrimaryOutputs(primary, state);
+      updateComparisonTable(results);
+      drawCurePlot(primary);
+
+      $('cardResults').style.display = 'block';
+      $('cardResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      const btn = $('runAnalysisBtn');
+      btn.classList.add('btn-toggle-active');
+      setTimeout(() => btn.classList.remove('btn-toggle-active'), 150);
+    }
+
+    function toggleCurePlotVisibility() {
+      const section = $('curePlotSection');
+      const btn = $('toggleCurePlot');
+      const nowVisible = section.style.display === 'none';
+      section.style.display = nowVisible ? 'block' : 'none';
+      if (nowVisible && lastPrimaryResult) {
+        btn.classList.add('btn-toggle-active');
+        drawCurePlot(lastPrimaryResult);
+      } else {
+        btn.classList.remove('btn-toggle-active');
+      }
+    }
+
+    function recomputeScenarioDelta() {
+      if (scenario1 && scenario2 && scenario1Active && scenario2Active) {
+        const delta = scenario2.KA - scenario1.KA;
+        const pct = scenario1.KA > 0 ? (delta / scenario1.KA) * 100 : 0;
+        const sign = delta >= 0 ? "+" : "–";
+        $('scenarioDeltaKA').textContent =
+          `${sign}${Math.abs(delta).toFixed(1)} crashes (${pct >= 0 ? "+" : "–"}${Math.abs(pct).toFixed(1)}%)`;
+      } else {
+        $('scenarioDeltaKA').textContent = "–";
+      }
+    }
+
+    function toggleScenario(idx) {
+      if (!lastPrimaryResult || !lastInputState) return;
+      const state = lastInputState;
+      const KA = lastPrimaryResult.K + lastPrimaryResult.A;
+      const label = `${state.facilityConfig.label} @ mean speed ${state.meanSpeed.toFixed(1)} mph`;
+
+      if (idx === 1) {
+        if (scenario1Active) {
+          // unselect
+          scenario1Active = false;
+          scenario1 = null;
+          $('scenario1KA').textContent = "–";
+          $('saveScenario1').classList.remove('btn-toggle-active');
+        } else {
+          scenario1Active = true;
+          scenario1 = { KA, label };
+          $('scenario1KA').textContent = `${KA.toFixed(1)} ( ${label} )`;
+          $('saveScenario1').classList.add('btn-toggle-active');
+        }
+      } else {
+        if (scenario2Active) {
+          scenario2Active = false;
+          scenario2 = null;
+          $('scenario2KA').textContent = "–";
+          $('saveScenario2').classList.remove('btn-toggle-active');
+        } else {
+          scenario2Active = true;
+          scenario2 = { KA, label };
+          $('scenario2KA').textContent = `${KA.toFixed(1)} ( ${label} )`;
+          $('saveScenario2').classList.add('btn-toggle-active');
+        }
+      }
+      recomputeScenarioDelta();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateScopeHint();
+      updateFacilityUI();
+      updateSpeedInputsVisibility();
+
+      document.querySelectorAll('input[name="scope"]').forEach(el =>
+        el.addEventListener('change', updateScopeHint)
+      );
+
+      $('datasetFile').addEventListener('change', e => {
+        const file = e.target.files[0];
+        $('datasetFileName').textContent = file ? `Selected file: ${file.name}` : "";
+      });
+
+      $('facilityType').addEventListener('change', updateFacilityUI);
+
+      ['hasMeanSpeed','hasP85Speed','hasSpeedVar','hasSpeedDiff'].forEach(id =>
+        $(id).addEventListener('change', updateSpeedInputsVisibility)
+      );
+
+      [
+        ['aadt','aadtWarning'],
+        ['segmentLength','segmentLengthWarning'],
+        ['lanes','lanesWarning'],
+        ['medianWidth','medianWidthWarning'],
+        ['postedSpeed','postedSpeedWarning'],
+        ['vehicleMix','vehicleMixWarning']
+      ].forEach(([id,wid]) =>
+        $(id).addEventListener('input', () => validateRange(id,wid))
+      );
+
+      $('runAnalysisBtn').addEventListener('click', handleRunAnalysis);
+      $('toggleCurePlot').addEventListener('click', toggleCurePlotVisibility);
+      $('saveScenario1').addEventListener('click', () => toggleScenario(1));
+      $('saveScenario2').addEventListener('click', () => toggleScenario(2));
+
+      $('goToStep2Btn').addEventListener('click', () => {
+        $('cardSpeedSite').style.display = 'block';
+        $('cardModel').style.display = 'block';
+        $('cardSpeedSite').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const btn = $('goToStep2Btn');
+        btn.classList.add('btn-toggle-active');
+        setTimeout(() => btn.classList.remove('btn-toggle-active'), 150);
+      });
+    });
+  </script>
+</body>
+</html>
